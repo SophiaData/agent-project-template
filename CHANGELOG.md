@@ -1,5 +1,12 @@
 # Template changelog
 
+## 2.7.0 — 2026-12-15
+
+- Add a project-local Agent Notes lifecycle with explicit ownership, minimal canonical format, supersession and archive boundaries.
+- Add documentation-impact, checkpoint/handoff and release-boundary expectations to the repository and PR workflows.
+- Add negative-control validation for Agent Note title, status, section ordering and lifecycle/class paths.
+- Record the DeepSeek Harness governance benchmark and keep runtime, organization policy and host-specific mechanisms out of the generic template.
+
 ## 2.6.0 — 2026-11-18
 
 - Add a deterministic project instruction-chain inspector with shared, DSH, Codex and Claude Code file-selection profiles.

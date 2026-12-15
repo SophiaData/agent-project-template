@@ -14,6 +14,8 @@ Prefer existing interfaces and extension points. Trace producers and consumers b
 
 Work on a focused branch or worktree. Keep changes local to the owning module. Add or update tests, API contracts, documentation and migration guidance with the implementation. Do not mix unrelated cleanup into a behavior change.
 
+At each workable checkpoint, update the task record or PR with status, completed files/behavior, next step, latest check and result, unresolved inputs and known risks. This durable checkpoint is the handoff source for a new session; it is not a commit or conversation summary. If the fields cannot be completed, report `BLOCKED` rather than claiming lossless handoff.
+
 ## 4. Verify
 
 Choose checks based on the changed behavior and its real execution path. Run focused tests first, then the relevant type, lint, build, integration or compatibility checks. Run python scripts/verify_project.py and the configured checks where applicable. For committed branch changes, fetch the verified base and run `python scripts/run_quality.py --base origin/main` (replace `origin/main` with the actual base); omit `--base` to run all configured checks, including checks for uncommitted work. Record the selected checks, exact commands, exit status, environment and limitations. An unresolved Git diff must fail, not be interpreted as no changed files.
@@ -28,7 +30,7 @@ Inspect the actual diff against the base branch and acceptance criteria. Review 
 
 ## 6. Deliver
 
-Open a PR with motivation, scope, design, compatibility, test evidence and remaining risks. Wait for required CI and human approval. PR creation, a green CI run or an AI review does not authorize merge, deployment, release or publication.
+Open a PR with motivation, scope, design, documentation impact, compatibility, test evidence, handoff fields and remaining risks. Wait for required CI and human approval. PR creation, a green CI run or an AI review does not authorize merge, deployment, release or publication.
 
 ## Local setup and quality commands
 
