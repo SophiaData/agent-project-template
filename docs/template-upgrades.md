@@ -38,6 +38,12 @@ Projects may add a relative slash-separated paths array to a quality check to se
 
 CI now fetches full Git history and supplies the pull-request base or push-before commit. Local contributors should fetch the verified base and run `scripts/run_quality.py --base <base-ref>` for committed changes; omit `--base` to run all configured checks, including checks needed while validating uncommitted work. Review each project's path selectors rather than copying the example patterns blindly.
 
+### V2.6 to V2.7
+
+This is an additive governance upgrade with no `project-policy.json` schema migration. The template adds project-local Agent Notes lifecycle and format guidance, documentation-impact and durable checkpoint/handoff requirements, explicit quality-versus-release boundaries, and negative-control validation for Note structure and lifecycle/class paths. It also records the DeepSeek Harness benchmark without copying DSH runtime, organization policy or host-specific execution systems.
+
+Existing repositories should adopt the new Notes directories, review the changed root and documentation rules, add the PR documentation-impact and handoff fields, and run the governance verifier and template contract tests. Existing projects may keep their own decision-record system when they document the owner and migration boundary.
+
 ### V2.5 to V2.6
 
 This is an additive instruction-chain governance upgrade with no `project-policy.json` schema migration. The new `scripts/instruction_chain.py` command inspects file-scoped shared, DSH, Codex and Claude Code project instructions as a deterministic preflight. It does not inject into any host runtime or imply that an Agent followed the rules. The verifier also inspects nested instruction-source file safety, while local overlays are now ignored by Git.

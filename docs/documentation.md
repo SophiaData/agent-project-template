@@ -11,7 +11,8 @@ Documentation is part of the product and must describe current behavior. Keep ea
 - **Coding and testing standards:** reusable engineering rules and test strategy.
 - **Package or module documentation:** local API, configuration, behavior, limitations and extension points.
 - **Decision records:** why a durable decision was made, alternatives and consequences.
-- **Compatibility and upgrade guides:** user actions required when an externally visible contract changes.
+- **Compatibility reference:** current supported versions, compatibility guarantees and mixed-version behavior.
+- **Upgrade guides:** exact user migration and rollback steps required when an externally visible contract changes.
 - **API reference:** generated or source-derived contract details where possible.
 
 ## Writing rules
@@ -26,4 +27,4 @@ Avoid duplicate inventories of packages, commands, configuration or APIs when ma
 
 Update the owning documentation in the same change as the behavior or interface. Check links, examples, commands, diagrams and generated references. Mark examples as illustrative when they are not executable. Do not claim that an example or command was tested unless it was.
 
-For major architecture or policy decisions, use docs/decisions/. For externally visible breaking changes, follow docs/compatibility.md and provide an upgrade guide with the change.
+For major architecture or policy decisions, use docs/decisions/. For externally visible breaking changes, keep current compatibility semantics in docs/compatibility.md and provide a separate upgrade guide with exact migration, rollback or recovery steps. CHANGELOG.md records a concise historical release summary, not the authoritative migration procedure.

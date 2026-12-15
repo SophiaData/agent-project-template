@@ -20,7 +20,7 @@ A PR should state:
 - Risks, operational impact and rollback or recovery notes.
 - Documentation and decision records updated.
 
-Review the complete diff against the intended base. Resolve comments with code or a reasoned explanation. A green CI run is necessary when required, but does not replace human review.
+Review the complete diff against the intended base. Resolve comments with code or a reasoned explanation. A green CI run is necessary when required, but does not replace human review. If using stacked PRs, the hosting provider's native stack is authoritative; after rebase or merge-forward, refresh base/head, review threads and checks. If native stacking is unavailable, use ordinary focused PRs rather than simulating a private stack protocol.
 
 ## Protected operations
 

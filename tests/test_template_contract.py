@@ -34,7 +34,7 @@ class ProjectTemplateContract(unittest.TestCase):
         version = (ROOT / 'TEMPLATE_VERSION').read_text(encoding='utf-8').strip()
         self.assertEqual(policy['schema_version'], 2)
         self.assertEqual(policy['template_version'], version)
-        self.assertEqual(version, '2.6.0')
+        self.assertEqual(version, '2.7.0')
 
     def test_agent_governance_contract_is_valid(self):
         errors = []
@@ -173,6 +173,34 @@ class ProjectTemplateContract(unittest.TestCase):
         docs = ('README.md', 'general.md', 'data-engineering.md')
         for name in docs:
             self.assertTrue((ROOT / 'docs/defensive-patterns' / name).is_file(), name)
+
+    def test_agent_notes_contract_is_present(self):
+        for path in (
+            '.agents/notes/README.md',
+            '.agents/notes/AGENTS.md',
+            '.agents/notes/implemented/AGENTS.md',
+            '.agents/notes/archived/AGENTS.md',
+        ):
+            self.assertTrue((ROOT / path).is_file(), path)
+        notes = (ROOT / '.agents/notes/README.md').read_text(encoding='utf-8')
+        self.assertIn('exactly one `Status:', notes)
+        self.assertIn('Unknown lifecycle or class directories are not valid', notes)
+
+    def test_agent_note_verifier_negative_controls(self):
+        with tempfile.TemporaryDirectory() as path:
+            root = Path(path)
+            notes = root / '.agents/notes/implemented/architecture'
+            notes.mkdir(parents=True)
+            for required in ('README.md', 'AGENTS.md'):
+                (root / '.agents/notes' / required).write_text('# Notes\n', encoding='utf-8')
+            (notes / '2026-01-01-bad.md').write_text(
+                '# Agent Note: \n\nStatus: implemented\n\n## Alternatives considered\n',
+                encoding='utf-8',
+            )
+            errors = []
+            verify.verify_notes(root, errors)
+            self.assertTrue(any('title is empty' in error for error in errors), errors)
+            self.assertTrue(any('start sections with Problem' in error for error in errors), errors)
 
     def test_testing_policy_requires_independent_outcome_verification(self):
         policy = (ROOT / 'docs/testing.md').read_text(encoding='utf-8')
@@ -434,7 +462,7 @@ class ProjectTemplateContract(unittest.TestCase):
     @staticmethod
     def policy(checks):
         return dict(schema_version=2, project_name='sample', project_type='python',
-                    template_version='2.6.0', require_checks_when_code_exists=True,
+                    template_version='2.7.0', require_checks_when_code_exists=True,
                     quality_checks=checks, release_mode='manual')
 
 

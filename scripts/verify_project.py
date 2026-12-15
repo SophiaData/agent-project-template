@@ -16,6 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL_ROOT = '.agents/skills'
 SKILL_REGISTRY = '.agents/skills/README.md'
 SKILL_NAME_RE = re.compile(r'[a-z][a-z0-9-]*')
+NOTE_LIFECYCLES = frozenset(('proposed', 'implemented', 'rejected', 'archived'))
+NOTE_CLASSES = frozenset(('feature', 'bug-fix', 'simplification', 'architecture', 'process', 'testing'))
+NOTE_FILE_RE = re.compile(r'\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\.md\Z')
 ROLE_ASSIGNMENT_RE = re.compile(
     r'(?i)\b(?:gpt|claude|codex|deepseek|dsh)\b\s*(?:is|as|acts as|serves as|负责|担任|=|:)\s*'
     r'(?:planner|implementer|reviewer|规划|开发|审核|审查)\b'
@@ -45,6 +48,8 @@ REQUIRED = [
     'docs/documentation.md', 'docs/compatibility.md', 'docs/git-workflow.md',
     'docs/template-upgrades.md', 'docs/decisions/README.md',
     'docs/decisions/template.md', 'docs/standards/README.md',
+    '.agents/notes/README.md', '.agents/notes/AGENTS.md',
+    '.agents/notes/implemented/AGENTS.md', '.agents/notes/archived/AGENTS.md',
     'docs/standards/python.md', 'docs/standards/typescript.md',
     'docs/standards/java.md', 'docs/standards/data-engineering.md',
     'docs/defensive-patterns/README.md',
@@ -162,6 +167,65 @@ def verify_skills(root, errors):
     return errors
 
 
+def verify_notes(root, errors):
+    """Verify the project's minimal Agent Note format without claiming DSH seals."""
+    notes_root = root / '.agents/notes'
+    if not notes_root.is_dir():
+        return errors
+    for entry in notes_root.iterdir():
+        if entry.name in {'README.md', 'AGENTS.md'}:
+            continue
+        if not entry.is_dir() or entry.name not in NOTE_LIFECYCLES:
+            errors.append(f'Unknown Agent Note lifecycle entry: {entry.relative_to(root).as_posix()}')
+            continue
+        for child in entry.iterdir():
+            if child.name == 'AGENTS.md' and entry.name in {'implemented', 'archived'}:
+                continue
+            if not child.is_dir() or child.name not in NOTE_CLASSES:
+                errors.append(f'Unknown Agent Note class entry: {child.relative_to(root).as_posix()}')
+                continue
+            for note in child.iterdir():
+                rel = note.relative_to(root).as_posix()
+                if not note.is_file() or note.suffix != '.md' or not NOTE_FILE_RE.fullmatch(note.name):
+                    errors.append(f'Invalid Agent Note path or file: {rel}')
+                    continue
+                body = note.read_text(encoding='utf-8')
+                lines = body.splitlines()
+                if not lines or not re.fullmatch(r'# Agent Note: .+\S.*', lines[0]):
+                    errors.append(f'Agent Note title is empty or malformed: {rel}')
+                if len(lines) < 3 or lines[1].strip() or not re.fullmatch(r'Status: .+', lines[2]):
+                    errors.append(f'Agent Note header is malformed: {rel}')
+                status_lines = [line for line in lines if re.match(r'^Status:', line)]
+                if len(status_lines) != 1:
+                    errors.append(f'Agent Note must contain exactly one Status line: {rel}')
+                    status = ''
+                else:
+                    status = status_lines[0][len('Status: '):].split()[0]
+                expected_status = 'implemented' if entry.name == 'archived' else entry.name
+                if status != expected_status:
+                    errors.append(f'Agent Note status does not match lifecycle: {rel}')
+                headings = [match.group(1).strip() for match in re.finditer(r'^## (.+?)\s*$', body, re.MULTILINE)]
+                if not headings or headings[0] != 'Problem':
+                    errors.append(f'Agent Note must start sections with Problem: {rel}')
+                for required in ('Problem', 'Alternatives considered'):
+                    if headings.count(required) != 1:
+                        errors.append(f'Agent Note must contain one "## {required}": {rel}')
+                lifecycle_sections = {
+                    'proposed': ('Proposal', 'Acceptance criteria', 'Risks'),
+                    'implemented': ('Decision', 'Consequences'),
+                    'rejected': ('Proposal', 'Acceptance criteria', 'Risks'),
+                }
+                for required in lifecycle_sections.get(entry.name, ()):
+                    if headings.count(required) != 1:
+                        errors.append(f'Agent Note missing one "## {required}": {rel}')
+                if entry.name == 'rejected' and not any('rejected' in line.lower() for line in status_lines):
+                    errors.append(f'Rejected Agent Note must include rejection reason in Status: {rel}')
+                if entry.name == 'archived':
+                    if len(lines) < 4 or not re.fullmatch(r'Archived: \d{4}-\d{2}-\d{2}', lines[3]):
+                        errors.append(f'Archived Agent Note must place Archived date after Status: {rel}')
+    return errors
+
+
 def verify_defensive_patterns(root, errors):
     """Require each defensive-pattern rule to carry the reviewable contract sections."""
     for rel in DEFENSIVE_PATTERN_FILES:
@@ -203,6 +267,7 @@ def verify(root=ROOT):
                 errors.append(f'Broken/unsafe link: {rel} => {href}')
     verify_agent_instructions(root, errors)
     verify_skills(root, errors)
+    verify_notes(root, errors)
     verify_defensive_patterns(root, errors)
     try:
         policy = json.loads((root / 'project-policy.json').read_text(encoding='utf-8'))

@@ -19,7 +19,8 @@ This repository is a reusable, stack-neutral engineering standards baseline. It 
 - **docs/git-workflow.md** and **CONTRIBUTING.md** — branch, commit and pull-request conventions.
 - **docs/decisions/** — durable architecture and engineering decisions.
 - **docs/agent-governance.md** and **docs/instruction-chain-governance.md** — instruction hierarchy, host-aware scope inspection, compatibility-entry-point rules and Skill ownership.
-- **.agents/skills/README.md** and **.agents/skills/** — the canonical Skill registry and reusable task workflows; Skills do not assign work to a particular model or agent.
+- **.agents/skills/README.md** and **.agents/skills/** — this project's local Skill registry and reusable task workflows; Skills do not assign work to a particular model or agent.
+- **.agents/notes/** — optional durable decision rationale, supersession and archive boundaries; it is not a task board or runtime log.
 - **scripts/** and **.github/workflows/** — executable governance checks and CI.
 
 ## Initialize a repository created from this template

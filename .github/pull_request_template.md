@@ -6,6 +6,20 @@
 
 <!-- Acceptance criteria, affected modules, non-goals and key design decisions. -->
 
+## Documentation impact
+
+- [ ] Updated the owning documentation and compatibility/upgrade guidance.
+- [ ] No documentation update is required because: <!-- state the concrete reason and owner checked -->
+
+## Delivery unit and handoff
+
+- Issue / acceptance target:
+- Changed behavior, API, config or schema:
+- Owner / write scope:
+- Base and head refs:
+- Next owner or follow-up:
+
+
 ## Defensive-pattern review
 
 - [ ] Applicable defensive patterns were identified and reviewed.
@@ -38,4 +52,4 @@
 
 ## Risks and release boundary
 
-<!-- Known risks, production approval requirements and next safe action. -->
+<!-- Known risks, production approval requirements and next safe action. Quality CI is not release authorization. -->
