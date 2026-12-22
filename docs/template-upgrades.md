@@ -12,6 +12,12 @@ TEMPLATE_VERSION and project-policy.json.template_version define the copied proj
 
 ## Version history
 
+### V2.7 to V2.8
+
+This is an additive documentation-governance upgrade with no `project-policy.json` schema migration.
+
+The documentation standard now distinguishes reference documents from records. Adopt the "Records and evidence" section: keep a routing index navigational, record only substantive change when the task permits it, update current-state references in place instead of appending snapshots, and scope evidence to its recorded revision and environment. Existing projects may keep their own ledger and handoff file names; map them to the owner described in docs/documentation.md rather than renaming files for their own sake. Run the governance verifier and template contract tests after adopting the updated docs.
+
 ### V1 to V2
 
 Rename quality_commands entries to typed quality_checks entries with category and argv. The V2 runner requires at least one test-category check when application source exists.
