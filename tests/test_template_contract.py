@@ -34,7 +34,7 @@ class ProjectTemplateContract(unittest.TestCase):
         version = (ROOT / 'TEMPLATE_VERSION').read_text(encoding='utf-8').strip()
         self.assertEqual(policy['schema_version'], 2)
         self.assertEqual(policy['template_version'], version)
-        self.assertEqual(version, '2.7.0')
+        self.assertEqual(version, '2.8.0')
 
     def test_agent_governance_contract_is_valid(self):
         errors = []
@@ -201,6 +201,23 @@ class ProjectTemplateContract(unittest.TestCase):
             verify.verify_notes(root, errors)
             self.assertTrue(any('title is empty' in error for error in errors), errors)
             self.assertTrue(any('start sections with Problem' in error for error in errors), errors)
+
+    def test_documentation_contract_requires_records_standard(self):
+        documentation = (ROOT / 'docs/documentation.md').read_text(encoding='utf-8')
+        self.assertIn('## Records and evidence', documentation)
+        self.assertIn('A passing check is evidence only for the recorded revision and environment', documentation)
+
+    def test_documentation_verifier_rejects_missing_records_section(self):
+        with tempfile.TemporaryDirectory() as path:
+            root = Path(path)
+            (root / 'docs').mkdir()
+            (root / 'docs/documentation.md').write_text(
+                '# Documentation standards\n\n## Document ownership\n\n## Writing rules\n\n## Maintenance\n',
+                encoding='utf-8',
+            )
+            errors = []
+            verify.verify_documentation(root, errors)
+            self.assertTrue(any('missing required section: Records and evidence' in error for error in errors), errors)
 
     def test_testing_policy_requires_independent_outcome_verification(self):
         policy = (ROOT / 'docs/testing.md').read_text(encoding='utf-8')
@@ -462,7 +479,7 @@ class ProjectTemplateContract(unittest.TestCase):
     @staticmethod
     def policy(checks):
         return dict(schema_version=2, project_name='sample', project_type='python',
-                    template_version='2.7.0', require_checks_when_code_exists=True,
+                    template_version='2.8.0', require_checks_when_code_exists=True,
                     quality_checks=checks, release_mode='manual')
 
 

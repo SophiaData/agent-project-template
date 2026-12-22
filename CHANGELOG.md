@@ -1,5 +1,13 @@
 # Template changelog
 
+## 2.8.0 — 2026-12-22
+
+- Add a documentation-records standard: current-state references own behavior; task ledgers, handoffs and evidence logs own status and proof for a bounded task.
+- Require records to be written only for substantive change, to link to the owning reference instead of copying it, and to label facts, plans, proposals, decisions and open questions distinctly.
+- Scope any passing check to its recorded revision and environment; a documented command or an earlier result is not current evidence.
+- Require the documentation standard's owning sections in scripts/verify_project.py, with a negative-control test for a missing Records and evidence section.
+- Preserve project-policy.json schema 2 and existing quality-check behavior.
+
 ## 2.7.0 — 2026-12-15
 
 - Add a project-local Agent Notes lifecycle with explicit ownership, minimal canonical format, supersession and archive boundaries.

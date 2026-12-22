@@ -41,6 +41,7 @@ PATTERN_SUBSECTIONS = (
     'Correct example',
     'Enforcement',
 )
+DOCUMENTATION_SECTIONS = ('Document ownership', 'Writing rules', 'Maintenance', 'Records and evidence')
 REQUIRED = [
     'AGENTS.md', 'CLAUDE.md', 'CONTRIBUTING.md', 'README.md', 'TEMPLATE_VERSION',
     'docs/AGENTS.md', 'docs/architecture.md', 'docs/development.md',
@@ -249,6 +250,18 @@ def verify_defensive_patterns(root, errors):
     return errors
 
 
+def verify_documentation(root, errors):
+    """Require the documentation standard to own its writing, maintenance and record rules."""
+    file = root / 'docs/documentation.md'
+    if not file.is_file():
+        return errors  # The required-file check reports the missing document.
+    body = file.read_text(encoding='utf-8')
+    for section in DOCUMENTATION_SECTIONS:
+        if not re.search(rf'(?m)^## {re.escape(section)}\s*$', body):
+            errors.append(f'docs/documentation.md missing required section: {section}')
+    return errors
+
+
 def verify(root=ROOT):
     errors = []
     root = root.resolve()
@@ -269,6 +282,7 @@ def verify(root=ROOT):
     verify_skills(root, errors)
     verify_notes(root, errors)
     verify_defensive_patterns(root, errors)
+    verify_documentation(root, errors)
     try:
         policy = json.loads((root / 'project-policy.json').read_text(encoding='utf-8'))
         version = (root / 'TEMPLATE_VERSION').read_text(encoding='utf-8').strip()

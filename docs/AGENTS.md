@@ -12,3 +12,4 @@ These instructions supplement the repository-wide [AGENTS.md](../AGENTS.md) and 
 - Verify relative links, commands, code examples and generated references. Never claim an example or check was executed unless it was.
 - Instruction hierarchy and Skill ownership are defined in [agent-governance.md](agent-governance.md); Agent Note lifecycle and ownership are defined in `.agents/notes/README.md`; do not duplicate those rules in general documentation guidance.
 - Update the owning document in the same change as the code, API, configuration or data contract it describes. If no documentation changes, record the concrete `No update required` reason in the task or PR.
+- Keep reference documents and records separate: references own current behavior, while task ledgers, handoffs and evidence logs own status and proof for a bounded task. Link to the owning reference instead of copying it into a record.
